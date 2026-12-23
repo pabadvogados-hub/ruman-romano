@@ -1,0 +1,35 @@
+{
+ "titulo": "Quem está certo? Hora a mais",
+ "socio": "elaine",
+ "copy_validada": "",
+ "cta_pergunta": "Já passou por isso?",
+ "cenas": [
+  {
+   "quem": "lucia",
+   "duracao": 6,
+   "fala": "Fiquei até mais tarde de novo, e disseram que isso não conta.",
+   "legenda": "Fiquei até mais tarde\nde novo, e disseram\nque isso não conta.",
+   "etiqueta": "QUEM ESTÁ CERTO?",
+   "imagem": "Medium shot in a small office at night, Lucia alone at a desk with the lights half off, tired expression, looking at the camera",
+   "acao": "She speaks in a tired, ironic tone, short sigh, very slow push-in"
+  },
+  {
+   "quem": "bia",
+   "duracao": 7,
+   "fala": "Hora a mais precisa aparecer no controle. Você anota a entrada e a saída?",
+   "legenda": "Hora a mais precisa\naparecer no controle.\nVocê anota?",
+   "etiqueta": "HORA A MAIS",
+   "imagem": "Two-shot by the building entrance at night, Bia listening to Lucia with a caring look",
+   "acao": "Bia speaks warmly and clearly, small nod"
+  },
+  {
+   "quem": "bia",
+   "duracao": 6,
+   "fala": "Guarda as mensagens, a escala e os dias em que ficou até tarde.",
+   "legenda": "Guarda as mensagens,\na escala e os dias\nem que ficou até tarde.",
+   "etiqueta": "O QUE GUARDAR",
+   "imagem": "Close two-shot at a coffee counter, Lucia holding a phone with a dark blank screen and a plain notebook with empty pages",
+   "acao": "Bia speaks calmly, Lucia nods and takes notes"
+  }
+ ]
+}

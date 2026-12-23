@@ -1,0 +1,59 @@
+{
+ "_doc": "Feriados estaduais e por comarca usados pelo motor geral (feriados.py). Editavel pela controladoria sem deploy. Datas fixas no formato MM-DD. Chave UF ou \"UF:comarca\" (comarca normalizada sem acento, minuscula). Os calendarios por TRIBUNAL (TJMG, TRT3, TRF6) ficam em TRIBUNAIS e sao usados pela rotina de prazos do DJEN (controladoria_motor/prazos_tribunal.py).",
+ "UF": {
+  "SP": [
+   "07-09"
+  ]
+ },
+ "COMARCA": {
+  "SP:sao paulo": [
+   "01-25"
+  ]
+ },
+ "_doc_datas": "DATAS: feriado de um ano so (adiamento ou suspensao por ato do tribunal), chave UF ou \"UF:comarca\", data ISO AAAA-MM-DD -> descricao com a normativa que a sustenta.",
+ "DATAS": {},
+ "_doc_ferias": "FERIAS_EQUIPE: recesso/ferias coletivas da equipe {inicio, fim, descricao} (AAAA-MM-DD). As etapas internas que cairiam no periodo sao empurradas para depois da volta; o fatal nunca muda.",
+ "FERIAS_EQUIPE": [],
+ "_doc_tribunais": "TRIBUNAIS: calendario forense por tribunal, SO com fonte oficial conferida. 'lei_fixos' (MM-DD), 'lei_faixas' ([MM-DD, MM-DD, nome]) e 'lei_pascoa' (dias em relacao ao Domingo de Pascoa) valem TODO ano; 'anos' -> {AAAA: {fonte, datas: {AAAA-MM-DD: descricao}}} vale so naquele ano (ato anual do tribunal); 'comarcas' -> {comarca: {fonte, anos: {...}}}. Ano sem calendario carregado = so feriado nacional + suspensao 20/12-20/01, e o prazo sai com AVISO para conferir. Na duvida NAO cadastre: feriado falso empurra o vencimento para frente. Vigente: TJSP com calendario 2027 (cartaz oficial, sem 2026); TRT2 e TRF3 SEM datas cadastradas (conferencia pendente).",
+ "TRIBUNAIS": {
+  "TJSP": {
+   "fonte": "Tribunal de Justica de Sao Paulo. 2027: calendario do cartaz oficial do TJSP (tjsp.jus.br, Calendario-2027-acessivel-v3.pdf; texto extraido, consultado em 23/12/2026), que cita o Provimento CSM 2.850/2026 (DJE de 17/11/2026, texto do provimento NAO lido). 2026: NAO cadastrado (Provimento CSM 2.813/2025 lido so por fontes secundarias). Dia do Servidor (28/10/2027) nao cadastrado: o cartaz nao marca suspensao.",
+   "lei_fixos": [],
+   "lei_faixas": [],
+   "lei_pascoa": [],
+   "anos": {
+    "2027": {
+     "fonte": "Cartaz oficial TJSP 2027 (Provimento CSM 2.850/2026, citado no cartaz). Texto do provimento nao lido.",
+     "datas": {
+      "2027-02-08": "Carnaval (cartaz TJSP 2027)",
+      "2027-02-09": "Carnaval (cartaz TJSP 2027)",
+      "2027-03-25": "Endoencas, quinta-feira santa (cartaz TJSP 2027)",
+      "2027-05-27": "Corpus Christi (cartaz TJSP 2027)",
+      "2027-05-28": "Suspensao de expediente (cartaz TJSP 2027)",
+      "2027-09-06": "Suspensao de expediente (cartaz TJSP 2027)",
+      "2027-10-11": "Suspensao de expediente (cartaz TJSP 2027)",
+      "2027-11-01": "Suspensao de expediente (cartaz TJSP 2027)",
+      "2027-12-08": "Dia da Justica (cartaz TJSP 2027)"
+     }
+    }
+   },
+   "comarcas": {}
+  },
+  "TRT2": {
+   "fonte": "TRT da 2a Regiao (Sao Paulo). 2026: Portaria GP 50/2025 (2/10/2025) e 2027: Portaria GP 19/2026 (12/08/2026), citadas por fontes secundarias; texto oficial NAO acessado (basis.trt2.jus.br retornou 403), consultado em 23/12/2026. Corpus Christi de 27/05/2027 diverge entre fontes. NAO cadastrado.",
+   "lei_fixos": [],
+   "lei_faixas": [],
+   "lei_pascoa": [],
+   "anos": {},
+   "comarcas": {}
+  },
+  "TRF3": {
+   "fonte": "TRF da 3a Regiao. 2026: Portaria CATRF3R 48/2025, alterada pela 58/2026 (e a 58 pelo ato de 07/07/2026, fonte: site do TRF3 via busca). 2027: Portaria CATRF3R 59/2026 (27/08/2026), texto do Diario divergente do PDF. Site do TRF3 inacessivel na consulta de consultado em 23/12/2026. NAO cadastrado.",
+   "lei_fixos": [],
+   "lei_faixas": [],
+   "lei_pascoa": [],
+   "anos": {},
+   "comarcas": {}
+  }
+ }
+}

@@ -1,0 +1,494 @@
+{
+  "_doc": "Lista FECHADA de peças por área (5 por área). Editar aqui e rodar a conferência do catalogo.py. 'id' de peça e de variante é usado no banco e na tela: não trocar depois de usado. 'esqueleto' é a ordem de títulos que a peça deve seguir; 'conferir' lista o que o advogado precisa checar antes de usar (matéria, prazo, tese).",
+  "areas": {
+    "maternidade": {
+      "nome": "Salário-maternidade",
+      "socio": "elaine",
+      "agente": "agentes/maternidade.md",
+      "pecas": [
+        {
+          "id": "inicial_salario_maternidade",
+          "nome": "Petição inicial de salário-maternidade",
+          "exige_variante": true,
+          "rotulo_variante": "Situação da segurada",
+          "variantes": [
+            {
+              "id": "desempregada_gravida",
+              "nome": "Desempregada, grávida ou com parto recente"
+            },
+            {
+              "id": "demitida_gravida",
+              "nome": "Demitida durante a gestação (sem registro atual)"
+            },
+            {
+              "id": "contribuinte_individual",
+              "nome": "Contribuinte individual ou MEI"
+            }
+          ],
+          "esqueleto": [
+            "Qualificação",
+            "I - DOS FATOS",
+            "II - DO DIREITO",
+            "III - DOS PEDIDOS",
+            "IV - DAS PROVAS"
+          ],
+          "conferir": [
+            "período de graça e carência no caso concreto",
+            "data do parto ou do fato gerador"
+          ]
+        },
+        {
+          "id": "requerimento_administrativo",
+          "nome": "Requerimento administrativo ao INSS",
+          "exige_variante": false,
+          "esqueleto": [
+            "Identificação",
+            "I - DO PEDIDO",
+            "II - DOS DOCUMENTOS ANEXOS"
+          ],
+          "conferir": [
+            "protocolo do pedido no Meu INSS"
+          ]
+        },
+        {
+          "id": "recurso_administrativo",
+          "nome": "Recurso administrativo contra indeferimento",
+          "exige_variante": false,
+          "esqueleto": [
+            "Identificação do benefício e do protocolo",
+            "I - DO INDEFERIMENTO",
+            "II - DAS RAZÕES",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "motivo exato da negativa no comunicado do INSS",
+            "prazo do recurso contado da ciência"
+          ]
+        },
+        {
+          "id": "tutela_urgencia",
+          "nome": "Pedido de tutela de urgência",
+          "exige_variante": false,
+          "esqueleto": [
+            "I - DA URGÊNCIA",
+            "II - DA PROBABILIDADE DO DIREITO",
+            "III - DO PEDIDO LIMINAR"
+          ],
+          "conferir": [
+            "urgência concreta (quando o benefício deixou de ser pago)"
+          ]
+        },
+        {
+          "id": "juntada_documentos",
+          "nome": "Petição de juntada de documentos",
+          "exige_variante": false,
+          "esqueleto": [
+            "I - DA JUNTADA",
+            "II - DO PEDIDO"
+          ],
+          "conferir": [
+            "prazo para juntada indicado no processo"
+          ]
+        }
+      ]
+    },
+    "previdenciario": {
+      "nome": "Previdenciário",
+      "socio": "elaine",
+      "agente": "agentes/previdenciario.md",
+      "pecas": [
+        {
+          "id": "inicial_beneficio",
+          "nome": "Petição inicial de concessão de benefício",
+          "exige_variante": true,
+          "rotulo_variante": "Benefício pedido",
+          "variantes": [
+            {
+              "id": "auxilio_doenca",
+              "nome": "Auxílio por incapacidade temporária"
+            },
+            {
+              "id": "aposentadoria_invalidez",
+              "nome": "Aposentadoria por incapacidade permanente"
+            },
+            {
+              "id": "bpc_loas",
+              "nome": "Benefício assistencial (BPC/LOAS)"
+            },
+            {
+              "id": "aposentadoria_tempo",
+              "nome": "Aposentadoria por tempo ou idade"
+            }
+          ],
+          "esqueleto": [
+            "Qualificação",
+            "I - DOS FATOS",
+            "II - DO DIREITO",
+            "III - DA PERÍCIA",
+            "IV - DOS PEDIDOS",
+            "V - DAS PROVAS"
+          ],
+          "conferir": [
+            "DER e motivo do indeferimento",
+            "requisitos do benefício escolhido (carência, qualidade de segurado, renda)"
+          ]
+        },
+        {
+          "id": "requerimento_administrativo",
+          "nome": "Requerimento administrativo ao INSS",
+          "exige_variante": false,
+          "esqueleto": [
+            "Identificação",
+            "I - DO PEDIDO",
+            "II - DOS DOCUMENTOS ANEXOS"
+          ],
+          "conferir": [
+            "documentos médicos atualizados"
+          ]
+        },
+        {
+          "id": "recurso_crps",
+          "nome": "Recurso à Junta de Recursos (CRPS)",
+          "exige_variante": false,
+          "esqueleto": [
+            "Identificação do protocolo",
+            "I - DA DECISÃO RECORRIDA",
+            "II - DAS RAZÕES",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "prazo recursal a partir da ciência",
+            "fundamento da decisão do INSS"
+          ]
+        },
+        {
+          "id": "quesitos_pericia",
+          "nome": "Quesitos para perícia médica",
+          "exige_variante": false,
+          "esqueleto": [
+            "Identificação do processo",
+            "Quesitos do autor",
+            "Quesitos do juízo (padrão, a conferir)"
+          ],
+          "conferir": [
+            "doença alegada e exames anexados",
+            "quesitos padrão do juízo da vara"
+          ]
+        },
+        {
+          "id": "revisao_beneficio",
+          "nome": "Petição inicial de revisão de benefício",
+          "exige_variante": true,
+          "rotulo_variante": "Matéria da revisão",
+          "variantes": [
+            {
+              "id": "tempo_especial",
+              "nome": "Reconhecimento de tempo especial"
+            },
+            {
+              "id": "revisao_geral",
+              "nome": "Revisão geral do cálculo"
+            }
+          ],
+          "esqueleto": [
+            "Qualificação",
+            "I - DOS FATOS",
+            "II - DO DIREITO",
+            "III - DOS CÁLCULOS",
+            "IV - DOS PEDIDOS"
+          ],
+          "conferir": [
+            "tese de revisão a confirmar com precedente verificado",
+            "decadência do direito de revisão"
+          ]
+        }
+      ]
+    },
+    "trabalhista": {
+      "nome": "Trabalhista (reclamante)",
+      "socio": "elaine",
+      "agente": "agentes/trabalhista.md",
+      "pecas": [
+        {
+          "id": "reclamacao_trabalhista",
+          "nome": "Reclamação trabalhista",
+          "exige_variante": true,
+          "rotulo_variante": "Rito",
+          "variantes": [
+            {
+              "id": "rito_ordinario",
+              "nome": "Rito ordinário"
+            },
+            {
+              "id": "rito_sumarissimo",
+              "nome": "Rito sumaríssimo (valor até 40 salários mínimos)"
+            }
+          ],
+          "esqueleto": [
+            "Qualificação das partes",
+            "I - DO CONTRATO DE TRABALHO",
+            "II - DOS FATOS",
+            "III - DO DIREITO",
+            "IV - DOS PEDIDOS",
+            "V - DAS PROVAS",
+            "VI - DO VALOR DA CAUSA"
+          ],
+          "conferir": [
+            "datas de admissão e demissão",
+            "valor da causa e rito",
+            "pedidos com documento de suporte"
+          ]
+        },
+        {
+          "id": "emenda_inicial",
+          "nome": "Emenda à petição inicial",
+          "exige_variante": false,
+          "esqueleto": [
+            "Identificação do processo",
+            "I - DA EMENDA",
+            "II - DO PEDIDO"
+          ],
+          "conferir": [
+            "despacho que determinou a emenda"
+          ]
+        },
+        {
+          "id": "recurso_ordinario",
+          "nome": "Recurso ordinário",
+          "exige_variante": false,
+          "esqueleto": [
+            "Tempestividade",
+            "I - DA SENTENÇA RECORRIDA",
+            "II - DAS RAZÕES DE RECURSO",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "prazo recursal",
+            "preparo, se houver"
+          ]
+        },
+        {
+          "id": "embargos_declaracao",
+          "nome": "Embargos de declaração",
+          "exige_variante": false,
+          "esqueleto": [
+            "Tempestividade",
+            "I - DA OMISSÃO, CONTRADIÇÃO OU OBSCURIDADE",
+            "II - DO PEDIDO"
+          ],
+          "conferir": [
+            "ponto exato omitido na decisão"
+          ]
+        },
+        {
+          "id": "liquidacao_calculos",
+          "nome": "Petição de liquidação com memória de cálculo",
+          "exige_variante": false,
+          "esqueleto": [
+            "I - DA LIQUIDAÇÃO",
+            "II - DA MEMÓRIA DE CÁLCULO",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "parâmetros de cálculo do título executivo",
+            "valores conferidos com planilha"
+          ]
+        }
+      ]
+    },
+    "bancario": {
+      "nome": "Bancário (defesa do devedor)",
+      "socio": "daniel",
+      "agente": "agentes/bancario.md",
+      "pecas": [
+        {
+          "id": "contestacao_busca_apreensao",
+          "nome": "Contestação em ação de busca e apreensão",
+          "exige_variante": false,
+          "esqueleto": [
+            "Qualificação",
+            "I - DA TEMPESTIVIDADE",
+            "II - DOS FATOS",
+            "III - DO MÉRITO",
+            "IV - DO PEDIDO"
+          ],
+          "conferir": [
+            "prazo de resposta a contar da execução da liminar (dias úteis, a conferir)",
+            "notificação prévia de mora com comprovante e endereço do contrato",
+            "contrato integral com cláusula de mora e registro do gravame",
+            "valor cobrado (vencidas e vincendas) conferido com o contrato"
+          ]
+        },
+        {
+          "id": "purgacao_mora",
+          "nome": "Pedido de purgação da mora",
+          "exige_variante": false,
+          "esqueleto": [
+            "I - DA PURGAÇÃO DA MORA",
+            "II - DO VALOR DEVIDO",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "valor integral da dívida apresentado pelo banco",
+            "prazo legal para a purgação"
+          ]
+        },
+        {
+          "id": "revisional_bancaria",
+          "nome": "Ação revisional de contrato bancário",
+          "exige_variante": true,
+          "rotulo_variante": "Matéria questionada",
+          "variantes": [
+            {
+              "id": "juros_abusivos",
+              "nome": "Juros acima da taxa contratada ou abusivos"
+            },
+            {
+              "id": "capitalizacao",
+              "nome": "Capitalização de juros"
+            },
+            {
+              "id": "tarifas",
+              "nome": "Tarifas e encargos indevidos"
+            }
+          ],
+          "esqueleto": [
+            "Qualificação",
+            "I - DOS FATOS",
+            "II - DO DIREITO",
+            "III - DA REVISÃO DO CONTRATO",
+            "IV - DA TUTELA",
+            "V - DOS PEDIDOS"
+          ],
+          "conferir": [
+            "contrato assinado e planilha de evolução",
+            "tese com precedente verificado (ver pendências da peça)"
+          ]
+        },
+        {
+          "id": "embargos_execucao",
+          "nome": "Embargos à execução",
+          "exige_variante": false,
+          "esqueleto": [
+            "Tempestividade e garantia do juízo",
+            "I - DOS FATOS",
+            "II - DAS MATÉRIAS DE DEFESA",
+            "III - DO EXCESSO DE EXECUÇÃO",
+            "IV - DOS PEDIDOS"
+          ],
+          "conferir": [
+            "prazo dos embargos a contar da citação",
+            "garantia do juízo",
+            "demonstrativo do débito do credor"
+          ]
+        },
+        {
+          "id": "impugnacao_excesso",
+          "nome": "Impugnação ao excesso de execução",
+          "exige_variante": false,
+          "esqueleto": [
+            "I - DO EXCESSO",
+            "II - DO CÁLCULO CORRETO",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "valor apresentado pelo credor",
+            "cálculo do devedor com memória"
+          ]
+        }
+      ]
+    },
+    "alvara": {
+      "nome": "Alvará judicial (menores)",
+      "socio": "daniel",
+      "agente": "agentes/alvara.md",
+      "pecas": [
+        {
+          "id": "alvara_levantamento",
+          "nome": "Pedido de alvará para levantamento de valores",
+          "exige_variante": true,
+          "rotulo_variante": "Origem do valor",
+          "variantes": [
+            {
+              "id": "conta_judicial",
+              "nome": "Conta judicial"
+            },
+            {
+              "id": "fgts",
+              "nome": "Saldo de FGTS"
+            },
+            {
+              "id": "indenizacao",
+              "nome": "Indenização ou seguro"
+            }
+          ],
+          "esqueleto": [
+            "Qualificação do menor e dos representantes",
+            "I - DOS FATOS",
+            "II - DO PEDIDO",
+            "III - DA DESTINAÇÃO DOS VALORES"
+          ],
+          "conferir": [
+            "certidão de nascimento",
+            "destinação do valor e necessidade do menor"
+          ]
+        },
+        {
+          "id": "autorizacao_viagem",
+          "nome": "Pedido de autorização de viagem de menor",
+          "exige_variante": false,
+          "esqueleto": [
+            "Qualificação",
+            "I - DOS FATOS",
+            "II - DO PEDIDO",
+            "III - DA AUTORIZAÇÃO DOS GENITORES"
+          ],
+          "conferir": [
+            "destino, período e acompanhante",
+            "consentimento de ambos os genitores ou suprimento"
+          ]
+        },
+        {
+          "id": "autorizacao_venda_bem",
+          "nome": "Pedido de autorização para venda de bem de menor",
+          "exige_variante": false,
+          "esqueleto": [
+            "Qualificação",
+            "I - DOS FATOS",
+            "II - DA NECESSIDADE E DO VALOR",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "matrícula do imóvel ou documento do bem",
+            "avaliação do bem"
+          ]
+        },
+        {
+          "id": "manifestacao_mp",
+          "nome": "Manifestação em resposta ao Ministério Público",
+          "exige_variante": false,
+          "esqueleto": [
+            "I - DA EXIGÊNCIA",
+            "II - DO ATENDIMENTO",
+            "III - DO PEDIDO"
+          ],
+          "conferir": [
+            "exigência exata do parecer do MP"
+          ]
+        },
+        {
+          "id": "juntada_documentos",
+          "nome": "Petição de juntada de documentos ao alvará",
+          "exige_variante": false,
+          "esqueleto": [
+            "I - DA JUNTADA",
+            "II - DO PEDIDO"
+          ],
+          "conferir": [
+            "documentos exigidos pelo juízo"
+          ]
+        }
+      ]
+    }
+  }
+}

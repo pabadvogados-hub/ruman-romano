@@ -1,0 +1,87 @@
+# =============================================================================
+# Rotinas automaticas do Sistema Ruman & Romano Advogados
+# Rodam com o MESMO usuario do servico (escsistema), para o banco SQLite nunca ficar
+# com arquivo de dono diferente.
+#
+# Instalar:   crontab -u escsistema /opt/escritorio/deploy/crontab.txt   (SUBSTITUI o atual)
+# Conferir:   crontab -u escsistema -l
+# Guardar o atual antes de trocar:  crontab -u escsistema -l > /opt/escritorio/backups/crontab_antes.txt
+#
+# REGRA: so ativa (sem o # na frente) o que esta SEM comentario de "LIGAR DEPOIS DE".
+# A instalacao comeca so com backup e transcricao. O resto entra na ordem de docs/HANDOFF.md,
+# uma rotina por vez, depois de a credencial estar no config/.env e o teste a mao passar.
+# Rotina que dispara mensagem ao cliente ou a socio so entra depois da aprovacao dos socios.
+#
+# Logs em /var/log/escritorio/*.log   |   travas em /tmp/esc-*.lock (flock evita rodar dobrado)
+# Horario: o da VPS. Ajuste o fuso: timedatectl set-timezone America/Sao_Paulo
+# =============================================================================
+SHELL=/bin/bash
+R=/opt/escritorio
+PY=/opt/escritorio/venv/bin/python
+ESC_CONFIG_ENV=/opt/escritorio/config/.env
+
+# ---------- ATIVAS DESDE A INSTALACAO (nao enviam nada para fora) ----------
+# backup do banco as 3h (guarda 14 dias em /opt/escritorio/backups)
+0 3 * * *  $R/backup_db.sh >> /var/log/escritorio/backup.log 2>&1
+# transcricao das ligacoes gravadas pela plataforma (STT_API_KEY; sem chave so registra o erro no log)
+* * * * *  cd $R && flock -n /tmp/esc-ligacoes.lock $PY transcrever_ligacoes.py >> /var/log/escritorio/ligacoes.log 2>&1
+
+# ---------- COMERCIAL / ATENDIMENTO (LIGAR DEPOIS DE: WA_ATENDIMENTO_* e WA_COMERCIAL_*/WA_CLIENTES_* ligados e testados) ----------
+# motor de fluxos do CRM. Fluxos de outro desenho: decidir com os socios antes de ligar.
+#0 13,21 * * *  set -a && . $ESC_CONFIG_ENV && set +a && curl -s -X POST http://127.0.0.1:8000/api/atendimento/fluxos/processar -H "Content-Type: application/json" -d "{\"token\":\"$CRON_TOKEN\"}" >> /var/log/escritorio/fluxos.log 2>&1
+#* * * * *  cd $R && flock -n /tmp/esc-crm-dona.lock $PY -W ignore SYNC/crm_dona.py --novos >> /var/log/escritorio/crm-dona.log 2>&1
+
+# ---------- MARKETING (LIGAR DEPOIS DE: META_* por socio configuradas; decisao de Marketing) ----------
+# publica o que um socio aprovou e pos na fila, com data e hora marcadas (precisa de INSTAGRAM_*)
+#*/5 6-22 * * *  cd $R && flock -n /tmp/esc-instagram.lock $PY SYNC/publicar_instagram.py --publicar >> /var/log/escritorio/instagram.log 2>&1
+#40 6 * * *  cd $R && $PY SYNC/publicar_instagram.py --metricas >> /var/log/escritorio/instagram.log 2>&1
+# conta para a Meta qual clique virou contato qualificado (precisa de META_DATASET_ID_* e META_PAGE_ID_*)
+#17 * * * *  cd $R && flock -n /tmp/esc-retorno-meta.lock $PY SYNC/retorno_meta_socios.py --enviar >> /var/log/escritorio/retorno-meta.log 2>&1
+
+# ---------- CONTRATACAO (LIGAR DEPOIS DE: ZAPSIGN_API_TOKEN_* por socio e decisao dos socios sobre o fluxo) ----------
+#0 8,13,19 * * *  cd $R && $PY SYNC/cobranca_assinatura.py --enroll-etapa --enviar >> /var/log/escritorio/cobranca-assinatura.log 2>&1
+#26 9,14,19 * * *  cd $R/SYNC && flock -n /tmp/esc-assinados.lock $PY sync_assinados.py --aplicar >> /var/log/escritorio/assinados.log 2>&1
+#0 9 * * 1-5  cd $R && flock -n /tmp/esc-quadro-contr.lock $PY SYNC/quadro_contratacao.py --enviar >> /var/log/escritorio/quadro-contratacao.log 2>&1
+
+# ---------- PECAS / OPERACIONAL (LIGAR DEPOIS DE: IA pela assinatura funcionando na ponte, teste python -m app.claude_plano) ----------
+#*/2 * * * *  cd $R && flock -n /tmp/esc-pecas-agente.lock $PY SYNC/pecas_agente.py >> /var/log/escritorio/pecas-agente.log 2>&1
+#* * * * *  cd $R && flock -n /tmp/esc-operador.lock $PY SYNC/operador_agente.py >> /var/log/escritorio/operador.log 2>&1
+#*/5 7-21 * * *  cd $R && flock -n /tmp/esc-aviso-producao.lock $PY SYNC/aviso_producao.py --enviar >> /var/log/escritorio/aviso-producao.log 2>&1
+#3,23,43 8-20 * * 1-5  cd $R/SISTEMA/backend && flock -n /tmp/esc-distribuicao.lock $PY $R/SYNC/vigia_distribuicao.py --aplicar >> /var/log/escritorio/distribuicao.log 2>&1
+#*/5 7-20 * * 1-6  cd $R/SYNC && flock -n /tmp/esc-avisos.lock $PY avisos_agendados.py --enviar >> /var/log/escritorio/avisos-agendados.log 2>&1
+
+# ---------- PRAZOS PELO DJEN (LIGAR DEPOIS DE: PRAZOS_OABS, INFINITUM_* e Google Agenda configurados) ----------
+# Testar antes a mao sem --enviar (so simula). Le o DJEN pela OAB (PRAZOS_OABS), lanca card/tarefa no Infinitum,
+# evento no Google Agenda no vencimento interno e manda o resumo do dia. Nao duplica (estado em PRAZOS_ESTADO_DB).
+#30 7 * * 1-5  cd $R && flock -n /tmp/esc-prazos-djen.lock $PY SYNC/prazos_djen_diario.py --enviar >> /var/log/escritorio/prazos-djen.log 2>&1
+# segunda leitura do dia (a API do DJEN as vezes entrega atrasado), sem repetir o resumo
+#0 18 * * 1-5  cd $R && flock -n /tmp/esc-prazos-djen.lock $PY SYNC/prazos_djen_diario.py --enviar --sem-resumo >> /var/log/escritorio/prazos-djen.log 2>&1
+
+# ---------- AGENDA / AUDIENCIAS (rotinas do sistema antigo: ligar so se a controladoria pedir) ----------
+#50 6 * * *  cd $R/SISTEMA/backend && flock -n /tmp/esc-audiencias.lock $PY $R/audiencias_vigia.py --aplicar >> /var/log/escritorio/audiencias.log 2>&1
+#0 13 * * 5  cd $R/SISTEMA/backend && $PY $R/relatorio_audiencias_semana.py --enviar >> /var/log/escritorio/relatorio-audiencias.log 2>&1
+#0 7 * * *  cd $R/SISTEMA/backend && $PY $R/lembretes_compromisso.py >> /var/log/escritorio/lembretes.log 2>&1
+
+# ---------- PORTAL DO CLIENTE (LIGAR DEPOIS DE: WhatsApp do escritorio e decisao sobre a regua do portal) ----------
+#*/5 * * * *  cd $R && flock -n /tmp/esc-vigia-portal.lock $PY SYNC/vigia_portal.py >> /var/log/escritorio/vigia-portal.log 2>&1
+#40 9 * * 1-5  cd $R && flock -n /tmp/esc-regua-portal.lock $PY SYNC/regua_portal.py --enviar --limite 12 >> /var/log/escritorio/portal.log 2>&1
+
+# ---------- FINANCEIRO DOS SOCIOS (LIGAR DEPOIS DE: ASAAS_API_TOKEN_* e ZAPSIGN_* configurados e a regua aprovada pelos socios) ----------
+# Aviso no WhatsApp quando entra tarefa para o financeiro. Na 1a execucao sela o que ja existe (nao avisa retroativo).
+#*/10 7-21 * * *  cd $R && flock -n /tmp/esc-aviso-fin.lock $PY SYNC/avisar_tarefa_financeiro.py --executar >> /var/log/escritorio/aviso-financeiro.log 2>&1
+# Nota fiscal: so emite com FIN_NF_AUTO_ATIVO=1, FIN_NF_SERVICO e o corte FIN_NF_DESDE=AAAA-MM-DD.
+#*/30 7-21 * * *  cd $R && flock -n /tmp/esc-fin-nf.lock $PY SYNC/fin_nf_auto.py --executar >> /var/log/escritorio/fin-nf.log 2>&1
+# Regua de cobranca dos socios (so monta avisos pendentes, nao envia)
+#30 8 * * *  cd $R && flock -n /tmp/esc-regua.lock $PY SYNC/regua_cobranca_socios.py >> /var/log/escritorio/regua.log 2>&1
+
+# ---------- TAREFAS DE ROTINA (LIGAR DEPOIS DE: teste a mao com o usuario de sistema) ----------
+#0 6 * * *  cd $R/SISTEMA/backend && flock -n /tmp/esc-rotinas.lock $PY -m app.tarefas_rotina gerar >> /var/log/escritorio/tarefas-rotina.log 2>&1
+
+# ---------- RADAR BANCARIO E ABORDAGEM (LIGAR DEPOIS DE: teste do DJEN com dia conhecido; abordagem so com parecer e a partir de 11/01/2027) ----------
+# Radar: com --enviar manda o resumo; sem --enviar so simula. Testar a mao antes de ligar.
+#0 7 * * 1-5 cd $R && flock -n /tmp/esc-radar.lock $PY SYNC/radar_bancario_diario.py --enviar >> /var/log/escritorio/radar-bancario.log 2>&1
+# Abordagem: so dispara com ABORDAGEM_ON=1 e lote aprovado. Janela e travas ficam no codigo.
+#*/5 * * * 1-5 cd $R && flock -n /tmp/esc-abordagem.lock $PY SYNC/abordagem_disparo.py >> /var/log/escritorio/abordagem.log 2>&1
+
+# ---------- RELATORIO SEMANAL DOS SOCIOS (LIGAR DEPOIS DE: PAINEL_WHATSAPP_* preenchidos e PAINEL_RELATORIO_ENVIO=1) ----------
+#0 8 * * 1 cd $R && flock -n /tmp/esc-relsocios.lock $PY SYNC/relatorio_semanal_socios.py --enviar >> /var/log/escritorio/relatorio-socios.log 2>&1

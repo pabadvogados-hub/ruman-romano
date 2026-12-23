@@ -1,0 +1,108 @@
+{
+  "_doc": "Documentos que cada peça precisa, por área. 'base' vale para a área inteira; 'pecas' acrescenta itens por id de peça. 'pontos' são as palavras que aparecem no nome ou no texto do arquivo (usadas na conferência automática). Documento sem texto (foto ou PDF digitalizado) entra pelo upload com recorte.",
+  "areas": {
+    "maternidade": {
+      "base": [
+        {"item": "Documento de identidade (RG e CPF) ou CNH", "pontos": ["rg", "cpf", "cnh", "identidade"]},
+        {"item": "Certidão de nascimento do filho ou certidão de óbito/documento do parto", "pontos": ["nascimento", "certidao", "parto"]},
+        {"item": "Comprovante de endereço", "pontos": ["endereco", "conta", "comprovante"]}
+      ],
+      "pecas": {
+        "inicial_salario_maternidade": [
+          {"item": "Carteira de trabalho (CTPS) com registros e data de saída", "pontos": ["ctps", "carteira"]},
+          {"item": "Exame de gravidez ou cartão de pré-natal (quando grávida)", "pontos": ["pre-natal", "prenatal", "gravidez", "ultrassom"]},
+          {"item": "Comprovante de MEI ou de contribuição (quando contribuinte individual)", "pontos": ["mei", "gps", "contribuicao", "cnpj"]},
+          {"item": "Termo de rescisão e guias do seguro-desemprego (quando demitida)", "pontos": ["rescisao", "seguro-desemprego", "seguro desemprego"]}
+        ],
+        "recurso_administrativo": [
+          {"item": "Comunicado de indeferimento do INSS", "pontos": ["indeferimento", "comunicado", "exigencia"]}
+        ]
+      }
+    },
+    "previdenciario": {
+      "base": [
+        {"item": "Documento de identidade (RG e CPF) ou CNH", "pontos": ["rg", "cpf", "cnh", "identidade"]},
+        {"item": "Comprovante de endereço", "pontos": ["endereco", "conta", "comprovante"]},
+        {"item": "Comunicado de decisão do INSS (indeferimento ou cessação)", "pontos": ["indeferimento", "cessacao", "comunicado", "inss"]},
+        {"item": "Extrato do CNIS", "pontos": ["cnis", "extrato"]}
+      ],
+      "pecas": {
+        "inicial_beneficio": [
+          {"item": "Atestados e laudos médicos com CID", "pontos": ["atestado", "laudo", "cid", "exame", "receita"]},
+          {"item": "Carteira de trabalho (CTPS) completa", "pontos": ["ctps", "carteira"]},
+          {"item": "Comprovante de renda familiar (quando BPC/LOAS)", "pontos": ["renda", "holerite", "contracheque"]}
+        ],
+        "quesitos_pericia": [
+          {"item": "Exames e relatórios médicos recentes", "pontos": ["exame", "laudo", "relatorio", "receita"]}
+        ],
+        "revisao_beneficio": [
+          {"item": "Carta de concessão e memória de cálculo do benefício", "pontos": ["carta", "concessao", "calculo"]},
+          {"item": "PPP, LTCAT ou laudo de agente nocivo (quando tempo especial)", "pontos": ["ppp", "ltcat", "laudo"]}
+        ]
+      }
+    },
+    "trabalhista": {
+      "base": [
+        {"item": "Documento de identidade (RG e CPF) ou CNH", "pontos": ["rg", "cpf", "cnh", "identidade"]},
+        {"item": "Carteira de trabalho (CTPS) digitalizada, com todas as páginas", "pontos": ["ctps", "carteira"]},
+        {"item": "Holerites ou recibos de pagamento", "pontos": ["holerite", "contracheque", "recibo"]},
+        {"item": "Termo de rescisão ou comprovante de demissão", "pontos": ["rescisao", "demissao", "distrato"]},
+        {"item": "Provas do vínculo e da jornada (mensagens, escalas, fotos, testemunhas)", "pontos": ["whatsapp", "escala", "ponto", "print", "testemunha"]}
+      ],
+      "pecas": {
+        "reclamacao_trabalhista": [
+          {"item": "Extrato FGTS", "pontos": ["fgts", "extrato"]},
+          {"item": "Atestados ou CAT (quando houve acidente ou doença)", "pontos": ["atestado", "cat", "laudo"]}
+        ],
+        "recurso_ordinario": [
+          {"item": "Sentença publicada e data da ciência", "pontos": ["sentenca", "intimacao", "publicacao"]}
+        ]
+      }
+    },
+    "bancario": {
+      "base": [
+        {"item": "Documento de identidade (RG e CPF) ou CNH", "pontos": ["rg", "cpf", "cnh", "identidade"]},
+        {"item": "Contrato assinado e cédula de crédito", "pontos": ["contrato", "cedula", "ccb"]},
+        {"item": "Citação, mandado ou notificação recebida (com data)", "pontos": ["citacao", "mandado", "notificacao", "intimacao"]},
+        {"item": "Planilha de evolução da dívida apresentada pelo banco", "pontos": ["planilha", "evolucao", "demonstrativo", "debito"]},
+        {"item": "Comprovantes de pagamento feitos", "pontos": ["comprovante", "pagamento", "boleto", "transferencia"]}
+      ],
+      "pecas": {
+        "contestacao_busca_apreensao": [
+          {"item": "Auto de busca e apreensão ou comprovante da apreensão (com data)", "pontos": ["auto", "apreensao", "mandado"]},
+          {"item": "Documento do veículo ou do bem", "pontos": ["crlv", "documento do veiculo", "matricula"]}
+        ],
+        "purgacao_mora": [
+          {"item": "Notificação extrajudicial com o valor cobrado", "pontos": ["notificacao", "extrajudicial", "valor"]}
+        ],
+        "revisional_bancaria": [
+          {"item": "Extratos da conta ou do financiamento", "pontos": ["extrato", "conta"]}
+        ],
+        "embargos_execucao": [
+          {"item": "Certidão de citação e cópia da execução", "pontos": ["citacao", "execucao", "certidao"]}
+        ]
+      }
+    },
+    "alvara": {
+      "base": [
+        {"item": "Certidão de nascimento do menor", "pontos": ["nascimento", "certidao"]},
+        {"item": "Documento de identidade (RG e CPF) de quem representa o menor", "pontos": ["rg", "cpf", "cnh", "identidade"]},
+        {"item": "Comprovante de endereço", "pontos": ["endereco", "conta", "comprovante"]}
+      ],
+      "pecas": {
+        "alvara_levantamento": [
+          {"item": "Extrato ou alvará de conta judicial, ou extrato do FGTS", "pontos": ["extrato", "conta judicial", "fgts", "alvara"]},
+          {"item": "Comprovante de vínculo de guarda ou tutela, se não for pai ou mãe", "pontos": ["guarda", "tutela"]}
+        ],
+        "autorizacao_viagem": [
+          {"item": "Passagens ou roteiro da viagem", "pontos": ["passagem", "roteiro", "reserva"]},
+          {"item": "Documento de viagem do menor (passaporte, se for internacional)", "pontos": ["passaporte"]}
+        ],
+        "autorizacao_venda_bem": [
+          {"item": "Matrícula do imóvel ou documento do bem", "pontos": ["matricula", "crlv", "escritura"]},
+          {"item": "Avaliação do bem", "pontos": ["avaliacao", "laudo"]}
+        ]
+      }
+    }
+  }
+}

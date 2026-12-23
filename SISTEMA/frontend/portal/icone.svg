@@ -1,0 +1,6 @@
+<!-- Marca PROVISORIA (nome e cores ainda nao definidos pelos socios): trocar com deploy/personalizar.py e a identidade. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ruman &amp; Romano Advogados">
+  <rect width="64" height="64" rx="12" fill="#2B2B2B"/>
+  <rect x="3" y="3" width="58" height="58" rx="10" fill="none" stroke="#8C8C8C" stroke-width="1"/>
+  <text x="32" y="43" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="24" fill="#FFFFFF">R&amp;R</text>
+</svg>

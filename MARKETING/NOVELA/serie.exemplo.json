@@ -1,0 +1,35 @@
+{
+ "nome": "Nome da série",
+ "perfil": "",
+ "ficha": "personagens/ficha_personagens.png",
+ "logo": "SISTEMA/frontend/dist/logo-esc-branco.png",
+ "velocidade": 1.25,
+ "cores": {
+  "fundo": "#2F3336",
+  "destaque": "#6B7075",
+  "texto_suave": "#D9D9D6"
+ },
+ "cta_pergunta": "Já passou por isso?",
+ "cta_botao": "Toque em Saiba mais.",
+ "estilo_imagem": "Stylized 3D animated family feature film still, expressive faces, warm soft light, contemporary Brazil.",
+ "personagens": {
+  "lucia": {
+   "nome": "Lucia",
+   "aparencia": "38, light brown skin, dark wavy hair in a ponytail, grey blouse, jeans",
+   "voz": "Lucia (38-year-old Brazilian woman, natural and slightly tired voice) says"
+  },
+  "bia": {
+   "nome": "Bia",
+   "aparencia": "45, Black, short curly hair, glasses, dark green shirt",
+   "voz": "Bia (45-year-old Brazilian woman, calm and clear voice) says"
+  }
+ },
+ "fecho": {
+  "quem": "lucia",
+  "duracao": 6,
+  "fala": "Agora eu guardo tudo e busco informação antes de decidir.",
+  "legenda": "Agora eu guardo tudo\ne busco informação\nantes de decidir.",
+  "imagem": "Lucia at her kitchen table in the late afternoon, calm, looking at the camera, a plain folder in her hands. Medium close-up.",
+  "acao": "She speaks slowly and naturally. Slow push-in."
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "_doc": "Quem e quem. 'id' e o id da tabela usuarios. Papeis apontam para pessoas; a area de cada socio esta em app/nucleos. Nome completo e OAB do Dr. Daniel: A CONFIRMAR.",
+ "pessoas": {
+  "elaine": {
+   "id": 1,
+   "nome": "Dra. Elaine Ruman",
+   "oab": "OAB/SP 176.468"
+  },
+  "daniel": {
+   "id": 2,
+   "nome": "Dr. Daniel Romano",
+   "oab": ""
+  },
+  "automacao": {
+   "id": 3,
+   "nome": "Assistente IA (automacao)"
+  }
+ },
+ "papeis": {
+  "titular": "elaine",
+  "socio": "daniel",
+  "financeiro": "elaine",
+  "revisora": "daniel",
+  "producao": "daniel",
+  "controladoria_humana": "daniel",
+  "protocolo": "daniel",
+  "dona_das_tarefas": "daniel",
+  "automacao": "automacao"
+ },
+ "apelidos": {
+  "dra": "elaine",
+  "advogada": "elaine",
+  "dr": "daniel",
+  "assistente": "automacao",
+  "ia": "automacao",
+  "controladoria": "automacao"
+ }
+}

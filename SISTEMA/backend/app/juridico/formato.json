@@ -1,0 +1,11 @@
+{
+  "_doc": "PROVISÓRIO. Formato padrão até a extração do estilo real (DNA_ESCRITORIO.md) e o timbrado definitivo do escritório. Não copie formato de outro escritório para cá. Cabeçalho neutro: troque por timbrado quando houver.",
+  "fonte": "Times New Roman",
+  "tamanho": 12,
+  "entrelinha": 1.5,
+  "recuo_cm": 1.25,
+  "espaco_depois_pt": 6,
+  "margens_cm": {"sup": 3, "esq": 3, "dir": 2, "inf": 2},
+  "largura_imagem_cm": 15,
+  "cabecalho": "Ruman & Romano Advogados (nome provisório)"
+}
