@@ -20,7 +20,7 @@ Estado dos módulos: `GET /api/sistema/modulos`.
 
 - **Atendimento:** Chat ao Vivo, CRM, Contatos, Raio-x bancário, Agentes, Aguardando aprovação.
 - **Jurídico:** Tarefas, Processos, Clientes e Processos, Intimações, Agenda, Publicações, Peças, Cálculos,
-  Documentos, Reuniões, Assinatura Digital (em construção).
+  Documentos, Reuniões, Dossiê Vivo, Mapa de Direitos, Assinatura Digital (em construção).
 - **Gestão:** Painel por área, Financeiro dos sócios, Marketing, RH, Financeiro / Asaas,
   Resultado do Portal, Integrações, Usuários.
 

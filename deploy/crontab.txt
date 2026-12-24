@@ -77,6 +77,10 @@ ESC_CONFIG_ENV=/opt/escritorio/config/.env
 # ---------- TAREFAS DE ROTINA (LIGAR DEPOIS DE: teste a mao com o usuario de sistema) ----------
 #0 6 * * *  cd $R/SISTEMA/backend && flock -n /tmp/esc-rotinas.lock $PY -m app.tarefas_rotina gerar >> /var/log/escritorio/tarefas-rotina.log 2>&1
 
+# ---------- DOSSIE VIVO (LIGAR DEPOIS DE: ponte da IA no ar, STT_API_KEY e autorizacao de pelo menos um cliente registrada) ----------
+# Traz as mensagens novas dos clientes que autorizaram e propoe fatos para conferencia. Nao manda mensagem.
+#20 * * * * cd $R && flock -n /tmp/esc-dossie.lock $PY SYNC/dossie_diario.py --gravar >> /var/log/escritorio/dossie.log 2>&1
+
 # ---------- RADAR BANCARIO E ABORDAGEM (LIGAR DEPOIS DE: teste do DJEN com dia conhecido; abordagem so com parecer e a partir de 11/01/2027) ----------
 # Radar: com --enviar manda o resumo; sem --enviar so simula. Testar a mao antes de ligar.
 #0 7 * * 1-5 cd $R && flock -n /tmp/esc-radar.lock $PY SYNC/radar_bancario_diario.py --enviar >> /var/log/escritorio/radar-bancario.log 2>&1

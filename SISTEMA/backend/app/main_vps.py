@@ -132,6 +132,8 @@ MODULOS = [
     ('pecas_area', 'Pecas por area'),
     ('calculos', 'Calculos por area'),
     ('integracoes_status', 'Integracoes e saude'),
+    ('dossie', 'Dossie Vivo'),
+    ('mapa_direitos', 'Mapa de Direitos'),
 ]
 
 for _mod, _nome in MODULOS:

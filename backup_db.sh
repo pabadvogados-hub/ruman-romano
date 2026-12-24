@@ -14,6 +14,10 @@ OUT="$DIR/sistema_esc_$TS.db"
 
 gzip -f "$OUT"
 
+# originais do Dossie Vivo: so acrescenta o que ainda nao foi copiado (o original nunca muda)
+ORIG="${ESC_DOSSIE_DIR:-/opt/escritorio/SISTEMA/backend/uploads/dossies}"
+if [ -d "$ORIG" ]; then mkdir -p "$DIR/dossies" && cp -Rn "$ORIG/." "$DIR/dossies/"; fi
+
 # mantem os ultimos 14 dias
 find "$DIR" -name 'sistema_esc_*.db.gz' -mtime +14 -delete
 

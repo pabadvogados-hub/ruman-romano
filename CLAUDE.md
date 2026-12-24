@@ -43,6 +43,10 @@ Estado atual: `docs/STATUS.md`. O que depende dos sócios: `docs/PENDENCIAS_DOS_
   mudança de tela entra como bloco novo, combinado antes.
 - Instalação nova: `docs/HANDOFF.md`. Não rodar `deploy/personalizar.py` na base de trabalho (troca a marca em todos os arquivos).
 
+## Economia de tokens
+- Buscar antes de abrir. Em arquivo grande, ler só o trecho. Não abrir `frontend/dist/assets/*.js` inteiro.
+- Rodar só o teste do módulo mexido e mostrar só as falhas. Instalação do RTK: `docs/ECONOMIA_DE_TOKENS.md`.
+
 ## Documentação
 - Documento só quando serve a alguém que vai usar. Não criar relatório .md de cada tarefa.
 - Texto para os sócios: linguagem simples, sem jargão de código, sem emoji.

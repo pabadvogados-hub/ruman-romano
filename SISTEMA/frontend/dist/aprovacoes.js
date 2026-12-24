@@ -15,7 +15,7 @@
   var HASH = "#aguardando-aprovacao";
   var contagem = null, aberta = null;
 
-  var TIPO = { resposta: "Resposta", andamento: "Andamento do processo", duvida: "Dúvida jurídica" };
+  var TIPO = { resposta: "Resposta", andamento: "Andamento do processo", duvida: "Dúvida jurídica", dossie: "Dossiê Vivo" };
   var AREA = { previdenciario: "Previdenciário", trabalhista: "Trabalhista", civel: "Cível / Família", empresa: "Empresas" };
   var STATUS = { aguardando: ["Aguardando", "k-ambar"], enviado: ["Enviada", "k-verde"], rejeitado: ["Rejeitada", "k-cinza"],
                  falhou: ["Falhou o envio", "k-vermelho"] };
