@@ -92,7 +92,7 @@ def montar(dossie, fatos, registros, lacunas, possibilidades):
             linhas.append((data_br(f['data'], f['precisao']) + ('\n(data deduzida)' if f['data_deduzida'] else ''),
                            '%s: %s%s%s' % (CATEGORIAS[f['categoria']], f['descricao'], fala, viu),
                            (provas if tem_prova(f) else 'só relato') + '\n(%s)' % origem))
-        _tabela(doc, ('Data', 'Fato e palavras do cliente', 'Prova'), linhas, (2.6, 10, 3.4))
+        _tabela(doc, ('Data', 'Fato e trecho literal', 'Prova'), linhas, (2.6, 10, 3.4))
 
     titulo('2. O que ainda falta')
     for x in lacunas:
@@ -120,7 +120,7 @@ def montar(dossie, fatos, registros, lacunas, possibilidades):
     return buf.getvalue()
 
 
-def pacote(dossie, docx, registros):
+def pacote(dossie, docx, registros, leituras=()):
     """.zip: dossiê, originais numerados, transcrições e lista SHA-256."""
     buf, lista = io.BytesIO(), []
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
@@ -136,5 +136,8 @@ def pacote(dossie, docx, registros):
         z.writestr('Relatos.txt', '\n\n'.join(
             'Registro nº %d | %s | %s\n%s' % (r.id, hora_br(r.recebido_em), TIPO.get(r.tipo, r.tipo), r.texto)
             for r in registros if r.texto))
+        if leituras:
+            z.writestr('Texto_lido_das_imagens.txt', 'Copiado pela IA. Conferir com a imagem original.\n\n' + '\n\n'.join(
+                'Registro nº %d\n%s' % (x.registro_id, x.texto) for x in leituras if x.texto))
         z.writestr('Conferencia_SHA256.txt', '\n'.join(lista) or 'Sem arquivos.')
     return buf.getvalue()

@@ -11,11 +11,13 @@ import re
 from pathlib import Path
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 
 from ..whatsapp import transcricao as TR
 from ..whatsapp.models import Mensagem
 from . import extracao as EX
-from .modelo import ATIVO, FatoDossie, RegistroDossie
+from . import leitura as LT
+from .modelo import ATIVO, FatoDossie, LeituraImagem, RegistroDossie
 
 MAX_BYTES = 40 * 1024 * 1024
 TIPOS_ARQUIVO = ('audio', 'imagem', 'doc', 'video')
@@ -101,28 +103,62 @@ async def capturar(db, dossie):
     return novos
 
 
+async def _ler_imagens(db, dossie, limite):
+    """Copia o texto das fotos e prints ainda não lidos. -> (quantas leu, se a IA respondeu, quantas restam)"""
+    ja = select(LeituraImagem.registro_id).where(LeituraImagem.dossie_id == dossie.id)
+    fila = (await db.execute(select(RegistroDossie).where(
+        RegistroDossie.dossie_id == dossie.id, RegistroDossie.tipo == 'imagem', RegistroDossie.arquivo_status == 'guardado',
+        RegistroDossie.id.notin_(ja)).order_by(RegistroDossie.id))).scalars().all()
+    lidas = 0
+    for r in fila[:limite]:
+        p = pasta(r.dossie_id) / r.arquivo
+        await db.commit()
+        situacao, texto = await asyncio.to_thread(lambda: LT.ler(p.read_bytes()) if p.is_file() else ('ilegivel', ''))
+        if situacao is None:
+            return lidas, False, len(fila) - lidas
+        numero = r.id
+        db.add(LeituraImagem(registro_id=numero, dossie_id=dossie.id, situacao=situacao, texto=texto,
+                             analisado=len(texto) < EX.MIN_TEXTO))
+        try:
+            await db.commit()
+        except IntegrityError:               # outra pessoa ou a rotina leu a mesma imagem ao mesmo tempo
+            await db.rollback()
+        lidas += 1
+    return lidas, True, len(fila) - lidas
+
+
 async def analisar(db, dossie, limite=10):
-    """Propõe fatos dos registros ainda não lidos. -> {'lidos', 'fatos', 'restam', 'ia'}"""
+    """Lê as imagens e propõe fatos do que ainda não foi lido. -> {'lidos', 'fatos', 'restam', 'ia'}"""
     if dossie.situacao != ATIVO:
         return {'lidos': 0, 'fatos': 0, 'restam': 0, 'ia': True}
-    fila = [r for r in (await db.execute(select(RegistroDossie).where(
-        RegistroDossie.dossie_id == dossie.id, RegistroDossie.analisado.is_(False)).order_by(RegistroDossie.id))).scalars()
-        if len((r.texto or '').strip()) >= EX.MIN_TEXTO]
+    did = dossie.id
+    imagens, ia, faltam = await _ler_imagens(db, dossie, limite)
+    regs = {r.id: r for r in (await db.execute(select(RegistroDossie).where(RegistroDossie.dossie_id == did))).scalars()}
+    # (modelo, coluna-chave, registro, texto, veio de imagem)
+    fila = [(RegistroDossie, RegistroDossie.id, r.id, r.texto, r.recebido_em, False) for r in regs.values()
+            if not r.analisado and len((r.texto or '').strip()) >= EX.MIN_TEXTO]
+    fila += [(LeituraImagem, LeituraImagem.registro_id, x.registro_id, x.texto, regs[x.registro_id].recebido_em, True)
+             for x in (await db.execute(select(LeituraImagem).where(
+                 LeituraImagem.dossie_id == did, LeituraImagem.analisado.is_(False)))).scalars()]
+    fila.sort(key=lambda x: x[2])
     lidos = fatos = 0
-    for r in fila[:limite]:
-        await db.commit()
-        achados = await asyncio.to_thread(EX.extrair, r.texto, r.recebido_em)
-        if achados is None:
-            return {'lidos': lidos, 'fatos': fatos, 'restam': len(fila) - lidos, 'ia': False}
-        # marca e grava juntos: se outra pessoa ou a rotina leu enquanto a IA respondia, não duplica os fatos
-        meu = await db.execute(update(RegistroDossie).where(
-            RegistroDossie.id == r.id, RegistroDossie.analisado.is_(False)).values(analisado=True))
-        lidos += 1
-        if not meu.rowcount:
-            await db.rollback()
-            continue
-        for f in achados:
-            db.add(FatoDossie(dossie_id=dossie.id, registro_id=r.id, status='sugerido', sugerido_por='ia', **f))
-            fatos += 1
-        await db.commit()
-    return {'lidos': lidos, 'fatos': fatos, 'restam': len(fila) - lidos, 'ia': True}
+    if ia:
+        for modelo, chave, rid, texto, recebido, de_imagem in fila[:limite]:
+            natureza = regs[rid].natureza
+            await db.commit()
+            achados = await asyncio.to_thread(EX.extrair, texto, recebido, de_imagem)
+            if achados is None:
+                ia = False
+                break
+            # marca e grava juntos: se outra pessoa ou a rotina leu enquanto a IA respondia, não duplica os fatos
+            meu = await db.execute(update(modelo).where(chave == rid, modelo.analisado.is_(False)).values(analisado=True))
+            lidos += 1
+            if not meu.rowcount:
+                await db.rollback()
+                continue
+            for f in achados:
+                db.add(FatoDossie(dossie_id=did, registro_id=rid, status='sugerido', sugerido_por='ia',
+                                  provas='[%d]' % rid if de_imagem and natureza == 'prova' else '[]', **f))
+                fatos += 1
+            await db.commit()
+    return {'lidos': lidos, 'imagens': imagens, 'fatos': fatos, 'restam': len(fila) - lidos + faltam, 'ia': ia}

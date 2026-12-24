@@ -50,6 +50,29 @@ class RegistroDossie(Base):
     criado_por: Mapped[str] = mapped_column(String(200), default='')
 
 
+class LeituraImagem(Base):
+    """Texto que a IA copiou de uma foto ou print. Separado das palavras do cliente."""
+    __tablename__ = 'dossie_leituras'
+    registro_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    dossie_id: Mapped[int] = mapped_column(Integer, index=True)
+    situacao: Mapped[str] = mapped_column(String(20))                             # lido | sem_texto | ilegivel
+    texto: Mapped[str] = mapped_column(Text, default='')
+    analisado: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class Contraditorio(Base):
+    """Uma rodada do Advogado do outro lado. Estudo interno."""
+    __tablename__ = 'dossie_contraditorios'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    dossie_id: Mapped[int] = mapped_column(Integer, index=True)
+    status: Mapped[str] = mapped_column(String(20), default='rodando')            # rodando | pronto | erro
+    peca_nome: Mapped[str] = mapped_column(String(200), default='')
+    pontos: Mapped[str] = mapped_column(Text, default='[]')
+    descartados: Mapped[int] = mapped_column(Integer, default=0)
+    criado_por: Mapped[str] = mapped_column(String(200), default='')
+    criado_em: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
 class FatoDossie(Base):
     __tablename__ = 'dossie_fatos'
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

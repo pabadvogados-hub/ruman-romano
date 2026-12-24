@@ -61,6 +61,10 @@ Não conclua causa, culpa, diagnóstico nem direito. Não complete o que não fo
     '\n'.join('  %s: %s' % x for x in EXPLICACAO.items()))
 
 
+DE_IMAGEM = (' O texto foi copiado de uma foto ou print que o cliente mandou: comece a descrição por "Consta que" e use a data '
+             'escrita na imagem, não a do recebimento. Se a imagem não mostra a data, deixe "".')
+
+
 def dia_local(quando_utc):
     from datetime import timezone as tz
     return quando_utc.replace(tzinfo=tz.utc).astimezone(BRT).date()
@@ -108,14 +112,14 @@ def conferir(bruto, texto, recebido):
     return aceitos, recusados
 
 
-def extrair(texto, recebido_em):
+def extrair(texto, recebido_em, de_imagem=False):
     """-> lista de fatos, ou None se a IA não respondeu (o registro continua na fila)."""
     from .. import claude_plano
     dia = dia_local(recebido_em)
     semana = ('segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo')[dia.weekday()]
     try:
-        bruto = claude_plano.perguntar_json('Recebido em %s (%s).\n<relato>\n%s\n</relato>'
-                                            % (dia.isoformat(), semana, (texto or '')[:30000]),
+        bruto = claude_plano.perguntar_json('Recebido em %s (%s).%s\n<relato>\n%s\n</relato>'
+                                            % (dia.isoformat(), semana, DE_IMAGEM if de_imagem else '', (texto or '')[:30000]),
                                             system=PROMPT, origem='dossie')
     except Exception:
         return None

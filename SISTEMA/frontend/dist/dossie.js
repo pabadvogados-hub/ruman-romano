@@ -160,14 +160,14 @@
     regua();
     var abas = el("div", { class: "ry-abas", role: "tablist" });
     [["linha", "Linha do tempo" + (sug ? " (" + sug + " para conferir)" : "")], ["registros", "Recebidos (" + D.registros.length + ")"],
-     ["falta", "O que falta (" + D.lacunas.length + ")"], ["mapa", "Mapa de Direitos"], ["acesso", "Autorização e acesso"]].forEach(function (a) {
+     ["falta", "O que falta (" + D.lacunas.length + ")"], ["contra", "Outro lado"], ["mapa", "Mapa de Direitos"], ["acesso", "Autorização e acesso"]].forEach(function (a) {
       abas.appendChild(el("button", { type: "button", role: "tab", class: "ry-aba", "aria-selected": aba === a[0] ? "true" : "false", text: a[1],
         on: { click: function () { aba = a[0]; desenhar(); } } }));
     });
     bloco.appendChild(abas);
     var corpo = el("div", { role: "tabpanel" });
     bloco.appendChild(corpo);
-    ({ linha: linha, registros: registros, falta: falta, mapa: mapa, acesso: acesso })[aba](corpo);
+    ({ linha: linha, registros: registros, falta: falta, contra: contra, mapa: mapa, acesso: acesso })[aba](corpo);
   }
 
   function regua() {
@@ -208,7 +208,7 @@
     }
     if (sug.length) {
       c.appendChild(el("h3", { text: "Para conferir" }));
-      c.appendChild(p("Sugestões da IA. Compare com as palavras do cliente antes de confirmar.", "ry-muted"));
+      c.appendChild(p("Sugestões da IA. Compare com as palavras do cliente ou com a imagem antes de confirmar.", "ry-muted"));
       sug.forEach(function (f) { c.appendChild(fato(f)); });
     }
     c.appendChild(el("h3", { text: "Fatos confirmados" }));
@@ -233,7 +233,7 @@
         f.status !== "confirmado" ? R.botao("Confirmar", "check", "ry-ok", function () { gravar(f, corpoDe(f, "confirmado")).catch(falha); }) : null,
         R.botao(f.status === "sugerido" ? "Ajustar" : "Editar", "caneta", "", function () { editar(f); }),
         f.status === "sugerido" ? R.botao("Descartar", "x", "", function () { gravar(f, corpoDe(f, "descartado")).catch(falha); }) : null,
-        f.registro_id ? R.botao("Ver relato", "chat", "", function () { verRegistro(f.registro_id); }) : null])
+        f.registro_id ? R.botao("Ver registro", "chat", "", function () { verRegistro(f.registro_id); }) : null])
     ])]);
   }
   function corpoDe(f, st) {
@@ -279,7 +279,11 @@
     var r = D.registros.filter(function (x) { return x.id === id; })[0];
     if (!r) return;
     var g = gav({ titulo: "Registro " + r.id, sub: (r.rotulo || TIPO[r.tipo]) + ", recebido em " + R.dataBR(r.recebido_em), largura: 620 });
-    g.corpo.appendChild(el("p", { class: "ds-texto", text: r.texto || "Sem texto. Abra o original para ver o conteúdo." }));
+    g.corpo.appendChild(el("p", { class: "ds-texto", text: r.texto || (r.tipo === "imagem" ? "" : "Sem texto. Abra o original para ver o conteúdo.") }));
+    if (r.texto_imagem) {
+      g.corpo.appendChild(p("Texto copiado da imagem pela IA. Confira com o original.", "ry-muted"));
+      g.corpo.appendChild(el("blockquote", { class: "ds-texto", text: r.texto_imagem }));
+    }
     if (r.arquivo_status === "guardado") {
       if (r.tipo === "imagem" || r.tipo === "audio") {
         var vista = el("div"); g.corpo.appendChild(vista);
@@ -307,7 +311,10 @@
       nat.style.width = "auto"; nat.setAttribute("aria-label", "Natureza do registro " + r.id);
       nat.addEventListener("change", function () { R.api(url("/registros/" + r.id), { method: "PATCH", body: { natureza: nat.value } }).then(receber).catch(function (e) { falha(e); desenhar(); }); });
       var situ = r.arquivo_status === "indisponivel" ? "O arquivo ainda não foi recuperado do WhatsApp." :
-        r.tipo === "audio" && !r.texto ? "Áudio sem transcrição. Ouça o original." : "";
+        r.tipo === "audio" && !r.texto ? "Áudio sem transcrição. Ouça o original." :
+        r.leitura === "sem_texto" ? "Imagem sem texto. A IA não descreve fotos: inclua o fato você mesmo." :
+        r.leitura === "ilegivel" ? "A IA não conseguiu ler esta imagem. Abra o original." :
+        r.leitura === "lido" ? "Lido na imagem: " + (r.texto_imagem.length > 160 ? r.texto_imagem.slice(0, 160) + "..." : r.texto_imagem) : "";
       c.appendChild(el("div", { class: "ds-linha" }, [
         el("div", {}, [el("strong", { text: "Registro " + r.id + ": " + (r.rotulo || TIPO[r.tipo]) }), p("Recebido em " + R.dataBR(r.recebido_em), "ry-muted"),
           r.texto ? p(r.texto.length > 180 ? r.texto.slice(0, 180) + "..." : r.texto) : null, situ ? p(situ, "ry-muted") : null]),
@@ -359,6 +366,83 @@
       btn.disabled = true;
       R.api(url("/pedir"), { body: { texto: t.value } }).then(function () { g.fechar(); R.aviso("Pergunta na fila de aprovação."); })
         .catch(function (e) { btn.disabled = false; falha(e); });
+    });
+    g.corpo.appendChild(el("div", { class: "ds-acoes" }, [btn]));
+  }
+
+  /* ------------------------------------------------------------------ Advogado do outro lado */
+  var FORCA = { alta: "Risco alto", media: "Risco médio", baixa: "Risco baixo" }, rodada = 0;
+  function contra(c) {
+    var id = D.id;
+    c.appendChild(p("Carregando", "ry-muted"));
+    R.api(url("/contraditorio")).then(function (r) { if (c.isConnected && D && D.id === id) desenharContra(c, r); })
+      .catch(function (e) { c.innerHTML = ""; c.appendChild(alerta("Não consegui carregar: " + e.message)); });
+  }
+  function desenharContra(c, r) {
+    var id = D.id, x = r.rodadas.filter(function (y) { return y.id === rodada; })[0] || r.rodadas[0];
+    c.innerHTML = "";
+    c.appendChild(el("h3", { text: "Advogado do outro lado" }));
+    c.appendChild(p("A IA defende " + r.adversario + " e ataca o caso antes que o outro lado ataque. É estudo interno: não vai para o Word nem para o cliente.", "ry-muted"));
+    var rodando = r.rodadas.some(function (y) { return y.status === "rodando"; });
+    if (rodando) {
+      c.appendChild(el("p", { role: "status", text: "Analisando o caso. Pode levar alguns minutos, e você pode sair desta tela." }));
+      setTimeout(function () {
+        if (!c.isConnected || !D || D.id !== id) return;
+        R.api(url("/contraditorio")).then(function (n) { if (c.isConnected && D && D.id === id) desenharContra(c, n); }).catch(function () {
+          if (c.isConnected) c.appendChild(alerta("Perdi a conexão. Abra a aba de novo para ver o resultado."));
+        });
+      }, 4000);
+    } else if (D.situacao === "ativo") c.appendChild(el("div", { class: "ds-acoes" }, [
+      R.botao("Atacar o caso", "escudo", "ry-ok", function () { rodar(c, new FormData()).catch(falha); }),
+      R.botao("Atacar uma peça", "doc", "", function () { atacarPeca(c); })]));
+    if (r.rodadas.length > 1) {
+      var s = R.selecao(r.rodadas.map(function (y) { return [String(y.id), R.dataBR(y.criado_em) + ", " + (y.peca_nome || "só o caso") + " (" + y.id + ")"]; }), String(x.id));
+      s.addEventListener("change", function () { rodada = +s.value; desenharContra(c, r); });
+      c.appendChild(R.campo("Análise", s, null, true));
+    }
+    if (!x) { c.appendChild(vazio("Nenhuma análise ainda. Ela usa os fatos confirmados e o que falta.")); return; }
+    if (x.status === "erro") { c.appendChild(alerta("Esta análise não terminou. Tente de novo.")); return; }
+    if (x.status !== "pronto") return;
+    var feitos = x.pontos.filter(function (q) { return q.resolvido; }).length;
+    c.appendChild(p((x.peca_nome ? "Peça: " + x.peca_nome + ". " : "") + x.pontos.length + " ponto(s), " + feitos + " resolvido(s)." +
+      (x.descartados ? " " + x.descartados + " descartado(s) por citar lei ou não ter apoio no material." : ""), "ry-muted"));
+    if (!x.pontos.length) c.appendChild(vazio("Nenhum ponto com apoio no material. Isso não quer dizer que o caso não tenha risco."));
+    x.pontos.forEach(function (q) {
+      var usados = D.fatos.filter(function (f) { return q.fatos.indexOf(f.id) >= 0; });
+      c.appendChild(el("article", { class: "ds-linha" }, [el("div", {}, [
+        el("span", { class: "ry-chip", text: q.resolvido ? "Resolvido" : FORCA[q.forca] }),
+        el("p", {}, [el("strong", { text: q.titulo })]), p(q.ataque),
+        q.trecho ? el("blockquote", { text: "“" + q.trecho + "”" }) : null,
+        el("p", {}, [el("strong", { text: "Para se preparar: " }), q.preparo]),
+        el("div", { class: "ds-acoes" }, [
+          usados.length ? R.botao("Ver fatos", "lista", "", function () {
+            var g = gav({ titulo: q.titulo, largura: 620 });
+            usados.forEach(function (f) { g.corpo.appendChild(fato(f, true)); });
+          }) : null,
+          R.botao(q.resolvido ? "Reabrir" : "Marcar como resolvido", "check", "", function () {
+            R.api(url("/contraditorio/" + x.id + "/" + q.n), { method: "PATCH", body: { resolvido: !q.resolvido } })
+              .then(function (novo) {
+                r.rodadas = r.rodadas.map(function (y) { return y.id === novo.id ? novo : y; });
+                if (c.isConnected) desenharContra(c, r);
+              }).catch(falha);
+          })])
+      ])]));
+    });
+  }
+  function rodar(c, fd) {
+    return R.api(url("/contraditorio"), { body: fd }).then(function (n) { rodada = n.id; if (c.isConnected) { c.innerHTML = ""; contra(c); } });
+  }
+  function atacarPeca(c) {
+    var g = gav({ titulo: "Atacar uma peça", sub: "A IA compara a peça com os fatos confirmados. O texto da peça não fica guardado, só os pontos.", largura: 620 });
+    var t = el("textarea", { class: "ry-inp", rows: "9" }), a = el("input", { class: "ry-inp", type: "file", accept: ".docx,.pdf" });
+    g.corpo.appendChild(R.campo("Cole a peça", t, null, true));
+    g.corpo.appendChild(R.campo("Ou envie o arquivo", a, "Word (.docx) ou PDF com texto.", true));
+    var btn = R.botao("Atacar a peça", "escudo", "ry-ok", function () {
+      if (!t.value.trim() && !a.files[0]) { R.aviso("Cole o texto ou escolha um arquivo.", "erro"); return; }
+      var fd = new FormData();
+      if (a.files[0]) fd.append("arquivo", a.files[0], a.files[0].name); else fd.append("texto", t.value);
+      btn.disabled = true;
+      rodar(c, fd).then(g.fechar).catch(function (e) { btn.disabled = false; falha(e); });
     });
     g.corpo.appendChild(el("div", { class: "ds-acoes" }, [btn]));
   }

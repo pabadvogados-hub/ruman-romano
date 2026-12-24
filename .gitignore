@@ -108,3 +108,4 @@ MARKETING/NOVELA/episodios/*
 MARKETING/NOVELA/episodios/exemplo_ponto/*
 !MARKETING/NOVELA/episodios/exemplo_ponto/episodio.json
 MARKETING/fontes/
+!SISTEMA/backend/app/dossie/demo_contraditorio.json

@@ -1,0 +1,86 @@
+[
+ {
+  "titulo": "Nexo entre ombro e trabalho não demonstrado",
+  "ataque": "O atestado registra apenas dor no ombro direito e cinco dias de afastamento, sem indicar que a causa seja o trabalho. O levantamento de caixas durante toda a jornada é mera alegação da reclamante.",
+  "preparo": "Conferir se existem prontuário, exames ou laudos já emitidos sobre o ombro e documentos sobre a função exercida, como descrição de cargo e exames ocupacionais. Verificar quem pode confirmar a rotina e a frequência do levantamento de caixas.",
+  "fatos": [
+   2,
+   3,
+   4
+  ],
+  "lacuna": "",
+  "trecho": "",
+  "resolvido": false,
+  "forca": "alta",
+  "n": 1
+ },
+ {
+  "titulo": "INSS negou o benefício pedido",
+  "ataque": "O próprio INSS negou o pedido em outubro, o que enfraquece a alegação de incapacidade e de doença ligada ao trabalho. A reclamante não trouxe a decisão nem o motivo da negativa.",
+  "preparo": "Obter a decisão do INSS, o requerimento e o laudo da perícia, se houver, e conferir a data, o tipo de benefício pedido e o motivo da negativa.",
+  "fatos": [
+   10
+  ],
+  "lacuna": "documento_faltando",
+  "trecho": "",
+  "resolvido": false,
+  "forca": "alta",
+  "n": 2
+ },
+ {
+  "titulo": "Três meses de dor sem atendimento",
+  "ataque": "A reclamante diz sentir dor desde março, mas o primeiro atendimento médico é de 22/06/2026 e nada consta no intervalo. O início da dor em março depende só da palavra dela, e a origem do problema pode ser outra.",
+  "preparo": "Perguntar se houve consulta, receita, compra de remédio, mensagem ou queixa a alguém entre março e 22/06/2026 e juntar o que já existir.",
+  "fatos": [
+   1,
+   3
+  ],
+  "lacuna": "intervalo_medico",
+  "trecho": "",
+  "resolvido": false,
+  "forca": "alta",
+  "n": 3
+ },
+ {
+  "titulo": "Aviso e ordem de retorno sem prova",
+  "ataque": "Não há prova de que a empresa foi avisada em 15/07/2026 de que o ombro travou, nem de que o supervisor mandou voltar à linha. Sem isso, não se demonstra que a empresa ignorou a condição de saúde.",
+  "preparo": "Verificar o que Joana efetivamente viu e ouviu, se pode depor e qual sua relação com a reclamante. Conferir se há mensagem ou registro daquele dia.",
+  "fatos": [
+   5,
+   6
+  ],
+  "lacuna": "",
+  "trecho": "",
+  "resolvido": false,
+  "forca": "alta",
+  "n": 4
+ },
+ {
+  "titulo": "Ofensa em grupo sem registro apresentado",
+  "ataque": "A reclamante afirma ter sido chamada de \"encostada\" no grupo da equipe, mas não apresenta a mensagem. O episódio, único relatado dessa natureza, depende só da palavra dela.",
+  "preparo": "Conferir se a mensagem original ainda existe no aparelho da reclamante ou de outro integrante, com data e autor visíveis. Esclarecer se o grupo era de mensagens ou presencial e quem presenciou.",
+  "fatos": [
+   7
+  ],
+  "lacuna": "",
+  "trecho": "",
+  "resolvido": false,
+  "forca": "media",
+  "n": 5
+ },
+ {
+  "titulo": "Dispensa sem ligação demonstrada com doença",
+  "ataque": "A dispensa de 06/11/2026 ocorreu meses depois do único afastamento comprovado, de cinco dias em junho, e após a negativa do INSS. Nada no material mostra incapacidade na data da saída ou motivação ligada ao ombro.",
+  "preparo": "Juntar o documento de dispensa, o termo de rescisão e o exame demissional, se houver. Conferir o estado de saúde documentado na data da saída.",
+  "fatos": [
+   4,
+   9,
+   10
+  ],
+  "lacuna": "documento_faltando",
+  "trecho": "",
+  "resolvido": false,
+  "forca": "media",
+  "n": 6
+ }
+]

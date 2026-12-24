@@ -7,6 +7,7 @@ Offline, sem IA real.
 import asyncio
 import hashlib
 import io
+import json
 import os
 import sys
 import zipfile
@@ -22,12 +23,19 @@ from sqlalchemy import select  # noqa: E402
 from app import claude_plano  # noqa: E402
 from app.database import AsyncSessionLocal  # noqa: E402
 from app.dossie import captura as CP  # noqa: E402
+from app.dossie import contraditorio as CT  # noqa: E402
+from app.dossie import leitura as LT  # noqa: E402
 from app.dossie import direitos as DR  # noqa: E402
 from app.dossie import extracao as EX  # noqa: E402
 from app.dossie import lacunas as LC  # noqa: E402
 from app.security import criar_token  # noqa: E402
 from app.whatsapp import transcricao as TR  # noqa: E402
 from app.whatsapp.models import Aprovacao, Conversa, Mensagem, NumeroWhatsapp  # noqa: E402
+from app.dossie.modelo import Contraditorio  # noqa: E402
+
+
+LER = LT.ler
+LT.ler = lambda dados: ('sem_texto', '')      # a leitura de imagem tem bloco próprio, mais abaixo
 
 
 def ia_fora(*a, **k):
@@ -220,7 +228,88 @@ with app_teste() as (c, elaine):
     c.post(au + '/autorizacao', headers=elaine, json={'autorizou': True, 'como': 'Autorizou por mensagem'})
     c.post(au + '/encaminhar', headers=elaine, json={'fatos': [x['id'] for x in al['fatos']]})
     antes = len(c.get(M, headers=daniel).json()['recebidas'])
+    print('Leitura de imagem')
+    IMG = 'Atestado de 5 dias\nMotivo: dor em ombro direito'
+    ok(LER(b'nao e imagem') == ('ilegivel', ''), 'arquivo que não é imagem: ilegível, sem erro')
+
+    def nova_foto(nome):
+        z = c.post(u + '/registros', headers=elaine, data={'natureza': 'prova', 'rotulo': nome}, files={'arquivo': (nome + '.jpg', JPG + nome.encode(), 'image/jpeg')})
+        return max(x['id'] for x in z.json()['registros']), z.json()
+    fila0 = c.get(u, headers=elaine).json()['na_fila']
+    fid, n = nova_foto('atestado')
+    ok(n['na_fila'] == fila0 + 1, 'foto nova entra na fila de leitura')
+    LT.ler = lambda dados: (None, '')
+    n = c.post(u + '/atualizar', headers=elaine).json()
+    ok(n['na_fila'] == fila0 + 1 and n['atualizacao']['ia'] is False and next(x for x in n['registros'] if x['id'] == fid)['leitura'] == '',
+       'IA fora: a foto continua na fila')
+    LT.ler = lambda dados: ('lido', IMG)
+    lido = {**bom, 'categoria': 'atendimento_medico', 'trecho': 'Motivo: dor em ombro direito', 'data': '', 'precisao': 'sem_data', 'data_deduzida': False}
+    claude_plano.perguntar_json = lambda *a, **k: {'fatos': [lido, {**lido, 'trecho': 'CID que não está na imagem'}]}
+    n = c.post(u + '/atualizar', headers=elaine).json()
+    ft = [x for x in n['fatos'] if x['registro_id'] == fid]
+    rg = next(x for x in n['registros'] if x['id'] == fid)
+    ok(len(ft) == 1 and ft[0]['status'] == 'sugerido' and ft[0]['provas'] == [fid] and n['na_fila'] == 0,
+       'fato da imagem vem como sugestão, ligado a ela, e trecho que não está nela é recusado')
+    ok(rg['texto'] == '' and rg['texto_imagem'] == IMG, 'o lido na imagem não se mistura com as palavras do cliente')
+    ok(c.post(u + '/atualizar', headers=elaine).json()['atualizacao']['fatos'] == 0, 'imagem lida não é lida de novo')
+    z = zipfile.ZipFile(io.BytesIO(c.get(u + '/pacote', headers=elaine).content))
+    ok('dor em ombro' in z.read('Texto_lido_das_imagens.txt').decode(), 'pacote leva o texto lido em arquivo separado')
+
+    print('Advogado do outro lado')
+    pt = {'titulo': 'Só relato', 'ataque': 'Ninguém confirma.', 'preparo': 'Ver quem estava lá.', 'fatos': [fato['id']], 'lacuna': '', 'trecho': '', 'forca': 'baixa'}
+    fs, lac = [{'id': fato['id']}], [{'chave': 'sem_data'}]
+    ac_, fora = CT.conferir({'pontos': [pt, {**pt, 'fatos': [9999]}, {**pt, 'ataque': 'Viola o art. 818.'}, {**pt, 'preparo': ''},
+                                        {**pt, 'fatos': [], 'trecho': 'frase que não está na peça'},
+                                        {**pt, 'fatos': [], 'trecho': 'sempre avisou a empresa', 'forca': 'alta'}, 'lixo']}, fs, lac, 'A autora sempre avisou a empresa.')
+    ok([x['forca'] for x in ac_] == ['alta', 'baixa'] and fora == 5, 'sem apoio, citando lei ou incompleto: descartado; o mais grave primeiro')
+    X = u + '/contraditorio'
+    visto = {}
+
+    def ia_ataca(prompt, **k):
+        visto.update(k, prompt=prompt)
+        return {'texto': 'Segue: ' + json.dumps({'pontos': [pt]})}
+    original = claude_plano.perguntar
+    claude_plano.perguntar = ia_ataca
+    ok(c.get(X, headers=daniel).status_code == 404 and c.post(X, headers=daniel).status_code == 404, 'fechado para o outro sócio')
+    ok(c.post(X, headers=elaine, data={'texto': ''}).status_code == 202, 'começa em segundo plano')
+    rd = c.get(X, headers=elaine).json()['rodadas'][0]
+    ok(rd['status'] == 'pronto' and len(rd['pontos']) == 1 and 'a empresa' in visto['system'], 'resultado pronto; a IA defende a empresa')
+    ok('dor em ombro' not in visto['prompt'], 'fato ainda não confirmado não entra')
+    ok(c.patch('%s/%d/1' % (X, rd['id']), headers=elaine, json={'resolvido': True}).json()['pontos'][0]['resolvido']
+       and c.patch('%s/%d/99' % (X, rd['id']), headers=elaine, json={'resolvido': True}).status_code == 404, 'marca o ponto como resolvido')
+    pc = Document()
+    pc.add_paragraph('A autora sempre avisou a empresa das dores, desde o primeiro dia de trabalho.')
+    mem = io.BytesIO()
+    pc.save(mem)
+    ok(c.post(X, headers=elaine, files={'arquivo': ('Inicial.docx', mem.getvalue())}).json()['peca_nome'] == 'Inicial.docx'
+       and 'desde o primeiro dia' in visto['prompt'], 'lê a peça em Word')
+    ok(c.post(X, headers=elaine, files={'arquivo': ('x.docx', b'PK quebrado')}).status_code == 400
+       and c.post(X, headers=elaine, data={'texto': 'x' * (CT.MAX_PECA + 1)}).status_code == 413, 'arquivo ilegível ou longo demais: recusa, não corta calado')
+    claude_plano.perguntar = ia_fora
+    c.post(X, headers=elaine, data={'texto': ''})
+    ok(c.get(X, headers=elaine).json()['rodadas'][0]['status'] == 'erro', 'IA fora: mostra erro, nada inventado')
+    claude_plano.perguntar = original
+
+    async def travar():
+        async with AsyncSessionLocal() as db:
+            x = Contraditorio(dossie_id=d.json()['id'])
+            db.add(x)
+            await db.commit()
+            return x.id
+
+    async def envelhecer(i):
+        async with AsyncSessionLocal() as db:
+            (await db.get(Contraditorio, i)).criado_em = datetime.utcnow() - timedelta(hours=1)
+            await db.commit()
+    preso = asyncio.run(travar())
+    ok(c.post(X, headers=elaine, data={'texto': ''}).status_code == 409, 'uma análise por vez')
+    asyncio.run(envelhecer(preso))
+    ok(c.get(X, headers=elaine).json()['rodadas'][0]['status'] == 'erro', 'análise interrompida não fica rodando para sempre')
+    w = Document(io.BytesIO(c.get(u + '/documento', headers=elaine).content))
+    ok('Ninguém confirma' not in '\n'.join([p.text for p in w.paragraphs] + [x.text for t in w.tables for l in t.rows for x in l.cells]),
+       'o ataque nunca entra no Word')
     c.post(u + '/revogar', headers=elaine)
+    ok(c.post(X, headers=elaine, data={'texto': ''}).status_code == 409, 'autorização retirada: não analisa mais')
     ok(antes == 2 and len(c.get(M, headers=daniel).json()['recebidas']) == 1, 'retirada recolhe o que não foi respondido')
     ok(c.post(u + '/atualizar', headers=elaine).status_code == 409, 'autorização retirada: nada novo entra')
 
@@ -229,9 +318,12 @@ with app_teste() as (c, elaine):
     demo = c.post(A + '/demonstracao', headers=elaine).json()
     ok(demo['demonstracao'] and len(demo['registros']) == 6 and len(demo['lacunas']) >= 3 and len(demo['regua']) == 9,
        'caso fictício tem registros, lacunas e régua de 9 meses')
-    ok(all(EX.trecho_existe(x['trecho'], next(r['texto'] for r in demo['registros'] if r['id'] == x['registro_id']))
+    ok(all(EX.trecho_existe(x['trecho'], next(r['texto'] or r['texto_imagem'] for r in demo['registros'] if r['id'] == x['registro_id']))
            for x in demo['fatos'] if x['trecho']), 'todo trecho do caso fictício existe no relato')
     ok(c.post(A + '/demonstracao', headers=elaine).json()['id'] == demo['id'], 'não cria dois')
+    dx = c.get('%s/%d/contraditorio' % (A, demo['id']), headers=elaine).json()['rodadas'][0]
+    conf = {x['id'] for x in demo['fatos'] if x['status'] == 'confirmado'}
+    ok(len(dx['pontos']) >= 3 and all(set(q['fatos']) <= conf for q in dx['pontos']), 'caso fictício já traz o ataque, apoiado só em fato confirmado')
     dw = Document(io.BytesIO(c.get('%s/%d/documento' % (A, demo['id']), headers=elaine).content))
     ok('FICTÍCIO' in dw.sections[0].header.paragraphs[0].text, 'Word do caso fictício vem marcado em toda página')
     pasta_demo = CP.pasta(demo['id'])
